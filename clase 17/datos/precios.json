@@ -1,0 +1,16 @@
+{
+  "costos": {
+    "limite_mensual_usd": 500,
+    "horas_mes": 730,
+    "precio_hora_usd": {
+      "us-east-1": {
+        "t3.micro": 0.0104, "t3.small": 0.0208, "t3.medium": 0.0416,
+        "t3.large": 0.0832, "m5.large": 0.096, "m5.24xlarge": 4.608
+      },
+      "sa-east-1": {
+        "t3.micro": 0.0168, "t3.small": 0.0336, "t3.medium": 0.0672,
+        "t3.large": 0.1344, "m5.large": 0.153, "m5.24xlarge": 7.344
+      }
+    }
+  }
+}

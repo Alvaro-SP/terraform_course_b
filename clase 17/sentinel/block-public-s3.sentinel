@@ -1,0 +1,40 @@
+import "tfplan/v2" as tfplan
+
+public_acls = ["public-read", "public-read-write", "authenticated-read"]
+
+lock_flags = [
+	"block_public_acls",
+	"block_public_policy",
+	"ignore_public_acls",
+	"restrict_public_buckets",
+]
+
+changing = func(type) {
+	return filter tfplan.resource_changes as _, rc {
+		rc.type is type and
+			rc.mode is "managed" and
+			(rc.change.actions contains "create" or rc.change.actions contains "update")
+	}
+}
+
+public_acl = filter changing("aws_s3_bucket_acl") as _, rc {
+	(rc.change.after.acl else "") in public_acls
+}
+
+open_locks = filter changing("aws_s3_bucket_public_access_block") as _, rc {
+	any lock_flags as flag {
+		(rc.change.after[flag] else false) is not true
+	}
+}
+
+for public_acl as address, rc {
+	print(address, "tiene acl =", rc.change.after.acl, "→ usa \"private\"")
+}
+
+for open_locks as address, _ {
+	print(address, "tiene algún candado en false → pon los 4 en true")
+}
+
+main = rule {
+	length(public_acl) is 0 and length(open_locks) is 0
+}

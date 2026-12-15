@@ -1,0 +1,5 @@
+cost_estimate = {
+	"prior_monthly_cost":    "0.00",
+	"proposed_monthly_cost": "30.37",
+	"delta_monthly_cost":    "30.37",
+}

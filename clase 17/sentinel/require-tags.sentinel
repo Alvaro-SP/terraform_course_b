@@ -1,0 +1,49 @@
+import "tfplan/v2" as tfplan
+
+required_tags = ["Owner", "CostCenter", "Environment"]
+
+default_tags = tfplan.raw.configuration.provider_config.aws.expressions.default_tags[0].tags.constant_value else {}
+
+taggable = filter tfplan.resource_changes as _, rc {
+	rc.mode is "managed" and
+		(rc.change.actions contains "create" or rc.change.actions contains "update") and
+		("tags_all" in keys(rc.change.after) or (rc.change.after_unknown.tags_all else false) is true)
+}
+
+effective_tags = func(rc) {
+	known = rc.change.after.tags_all else null
+	if known is not null {
+		return known
+	}
+	own = rc.change.after.tags else null
+	if own is null {
+		own = {}
+	}
+	merged = {}
+	for default_tags as k, v {
+		merged[k] = v
+	}
+	for own as k, v {
+		merged[k] = v
+	}
+	return merged
+}
+
+missing_tags = func(rc) {
+	tags = effective_tags(rc)
+	return filter required_tags as t {
+		(tags[t] else "") is ""
+	}
+}
+
+violations = filter taggable as _, rc {
+	length(missing_tags(rc)) > 0
+}
+
+for violations as address, rc {
+	print(address, "le falta(n):", missing_tags(rc))
+}
+
+main = rule {
+	length(violations) is 0
+}

@@ -1,0 +1,26 @@
+import "tfrun"
+import "decimal"
+
+limit = decimal.new(500)
+
+estimate = tfrun.cost_estimate else null
+
+has_estimate = rule {
+	estimate is not null
+}
+
+if estimate is null {
+	print("Sin estimación de costo: no se puede evaluar el presupuesto.")
+} else {
+	print("Costo mensual: antes USD", estimate.prior_monthly_cost,
+		"→ después USD", estimate.proposed_monthly_cost,
+		"(delta USD", estimate.delta_monthly_cost, ") — límite USD 500")
+}
+
+within_budget = rule when has_estimate {
+	decimal.new(estimate.delta_monthly_cost).less_than_or_equals(limit)
+}
+
+main = rule {
+	within_budget
+}
